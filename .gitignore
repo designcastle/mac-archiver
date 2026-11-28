@@ -1,0 +1,31 @@
+# macOS Finder & metadata
+.DS_Store
+**/.DS_Store
+._*
+.AppleDouble
+.LSOverride
+
+# SwiftPM / Xcode build artifacts
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcodeproj/
+*.xcworkspace/
+Package.resolved
+
+# Packaged binaries & archives
+dist/
+*.app/
+*.dmg
+*.zip
+*.icns
+
+# Secrets, keys, logs, editor state
+.env
+*.key
+*.p12
+*.mobileprovision
+*.log
+.vscode/
+.idea/
