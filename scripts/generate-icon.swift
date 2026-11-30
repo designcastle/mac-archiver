@@ -13,7 +13,7 @@ let sourceImageURL: URL? = CommandLine.arguments.count >= 3
 let sourceImage: NSImage? = sourceImageURL.flatMap { NSImage(contentsOf: $0) }
 
 let fm = FileManager.default
-let tempDir = fm.temporaryDirectory.appendingPathComponent("MacZipIcon-\(UUID().uuidString)", isDirectory: true)
+let tempDir = fm.temporaryDirectory.appendingPathComponent("MacArchiverIcon-\(UUID().uuidString)", isDirectory: true)
 let iconsetDir = tempDir.appendingPathComponent("AppIcon.iconset", isDirectory: true)
 try fm.createDirectory(at: iconsetDir, withIntermediateDirectories: true)
 defer { try? fm.removeItem(at: tempDir) }
@@ -49,7 +49,6 @@ func renderIcon(pixelSize: Int) -> Data? {
     let cornerRadius = rect.width * 0.225
     let squirclePath = CGPath(roundedRect: rect, cornerWidth: cornerRadius, cornerHeight: cornerRadius, transform: nil)
 
-    // Subtle outer drop shadow
     cg.saveGState()
     cg.setShadow(offset: CGSize(width: 0, height: -s * 0.02), blur: s * 0.04, color: NSColor.black.withAlphaComponent(0.38).cgColor)
     cg.addPath(squirclePath)
@@ -84,7 +83,6 @@ func renderIcon(pixelSize: Int) -> Data? {
 
     cg.restoreGState()
 
-    // Crisp studio glass rim border
     cg.addPath(squirclePath)
     cg.setStrokeColor(NSColor.white.withAlphaComponent(0.28).cgColor)
     cg.setLineWidth(max(1.0, s * 0.012))

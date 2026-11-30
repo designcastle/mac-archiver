@@ -2,13 +2,13 @@
 import PackageDescription
 
 let package = Package(
-    name: "MacZip",
+    name: "MacArchiver",
     platforms: [
         .macOS(.v15)
     ],
     products: [
-        .executable(name: "MacZip", targets: ["MacZipApp"]),
-        .library(name: "MacZipCore", targets: ["MacZipCore"])
+        .executable(name: "MacArchiver", targets: ["MacArchiverApp"]),
+        .library(name: "MacArchiverCore", targets: ["MacArchiverCore"])
     ],
     targets: [
         .target(
@@ -17,22 +17,22 @@ let package = Package(
             publicHeadersPath: "include"
         ),
         .target(
-            name: "MacZipCore",
+            name: "MacArchiverCore",
             dependencies: ["CPTYSpawn"],
-            path: "Sources/MacZipCore"
+            path: "Sources/MacArchiverCore"
         ),
         .executableTarget(
-            name: "MacZipApp",
-            dependencies: ["MacZipCore"],
-            path: "Sources/MacZipApp",
+            name: "MacArchiverApp",
+            dependencies: ["MacArchiverCore"],
+            path: "Sources/MacArchiverApp",
             resources: [
                 .copy("Resources")
             ]
         ),
         .testTarget(
-            name: "MacZipCoreTests",
-            dependencies: ["MacZipCore"],
-            path: "Tests/MacZipCoreTests"
+            name: "MacArchiverCoreTests",
+            dependencies: ["MacArchiverCore"],
+            path: "Tests/MacArchiverCoreTests"
         )
     ]
 )

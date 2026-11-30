@@ -3,7 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-APP_BUNDLE="$ROOT_DIR/dist/Mac Zip.app"
+APP_BUNDLE="$ROOT_DIR/dist/MacArchiver.app"
 
 if [[ ! -d "$APP_BUNDLE" ]]; then
     "$SCRIPT_DIR/build-app.sh"
@@ -11,10 +11,10 @@ fi
 
 TARGET_BUNDLE="$APP_BUNDLE"
 if [[ "${1:-}" == "--copy-to-applications" ]]; then
-    echo "==> Copying Mac Zip.app to /Applications..."
-    rm -rf "/Applications/Mac Zip.app"
-    cp -R "$APP_BUNDLE" "/Applications/Mac Zip.app"
-    TARGET_BUNDLE="/Applications/Mac Zip.app"
+    echo "==> Copying MacArchiver.app to /Applications..."
+    rm -rf "/Applications/MacArchiver.app"
+    cp -R "$APP_BUNDLE" "/Applications/MacArchiver.app"
+    TARGET_BUNDLE="/Applications/MacArchiver.app"
 fi
 
 LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
@@ -24,12 +24,12 @@ if [[ -x "$LSREGISTER" ]]; then
 fi
 
 echo "==> Installing Finder Quick Actions to ~/Library/Services..."
-"$TARGET_BUNDLE/Contents/MacOS/MacZip" --install-quick-actions
+"$TARGET_BUNDLE/Contents/MacOS/MacArchiver" --install-quick-actions
 
 for wf in \
-    "$HOME/Library/Services/Compress with Mac Zip.workflow" \
-    "$HOME/Library/Services/Compress & Encrypt with Mac Zip.workflow" \
-    "$HOME/Library/Services/Extract Here with Mac Zip.workflow"; do
+    "$HOME/Library/Services/Compress with MacArchiver.workflow" \
+    "$HOME/Library/Services/Compress & Encrypt with MacArchiver.workflow" \
+    "$HOME/Library/Services/Extract Here with MacArchiver.workflow"; do
     plutil -lint "$wf/Contents/Info.plist"
     plutil -lint "$wf/Contents/document.wflow"
 done

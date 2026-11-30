@@ -5,17 +5,17 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$ROOT_DIR"
 
-echo "==> Building MacZip (Release)..."
+echo "==> Building MacArchiver (Release)..."
 swift build -c release
 BIN_DIR="$(swift build -c release --show-bin-path)"
-BIN_PATH="$BIN_DIR/MacZip"
+BIN_PATH="$BIN_DIR/MacArchiver"
 
 if [[ ! -x "$BIN_PATH" ]]; then
     echo "Error: Built binary not found at $BIN_PATH" >&2
     exit 1
 fi
 
-APP_BUNDLE="$ROOT_DIR/dist/Mac Zip.app"
+APP_BUNDLE="$ROOT_DIR/dist/MacArchiver.app"
 CONTENTS_DIR="$APP_BUNDLE/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
 RESOURCES_DIR="$CONTENTS_DIR/Resources"
@@ -23,18 +23,18 @@ RESOURCES_DIR="$CONTENTS_DIR/Resources"
 rm -rf "$APP_BUNDLE"
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 
-cp "$BIN_PATH" "$MACOS_DIR/MacZip"
-chmod +x "$MACOS_DIR/MacZip"
+cp "$BIN_PATH" "$MACOS_DIR/MacArchiver"
+chmod +x "$MACOS_DIR/MacArchiver"
 
-ASSETS_SRC="$ROOT_DIR/Sources/MacZipApp/Resources/Assets"
+ASSETS_SRC="$ROOT_DIR/Sources/MacArchiverApp/Resources/Assets"
 if [[ -d "$ASSETS_SRC" ]]; then
     echo "==> Copying 3D UI assets..."
     mkdir -p "$RESOURCES_DIR/Assets"
     cp "$ASSETS_SRC"/*.png "$RESOURCES_DIR/Assets/"
 fi
 
-if [[ -d "$BIN_DIR/MacZip_MacZipApp.bundle" ]]; then
-    cp -R "$BIN_DIR/MacZip_MacZipApp.bundle" "$RESOURCES_DIR/"
+if [[ -d "$BIN_DIR/MacArchiver_MacArchiverApp.bundle" ]]; then
+    cp -R "$BIN_DIR/MacArchiver_MacArchiverApp.bundle" "$RESOURCES_DIR/"
 fi
 
 echo "==> Generating AppIcon.icns..."
@@ -49,23 +49,23 @@ cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Mac Zip</string>
+	<string>MacArchiver</string>
 	<key>CFBundleExecutable</key>
-	<string>MacZip</string>
+	<string>MacArchiver</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.maczip.app</string>
+	<string>com.macarchiver.app</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Mac Zip</string>
+	<string>MacArchiver</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0.0</string>
+	<string>1.1</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>2</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
 	<key>LSMinimumSystemVersion</key>
@@ -76,7 +76,7 @@ cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
 	<array>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>ZIP Archive</string>
+			<string>Archive</string>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>
@@ -85,10 +85,34 @@ cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
 			<array>
 				<string>public.zip-archive</string>
 				<string>com.pkware.zip-archive</string>
+				<string>org.gnu.gnu-zip-archive</string>
+				<string>org.gnu.gnu-zip-tar-archive</string>
+				<string>public.tar-archive</string>
+				<string>org.tukaani.xz-archive</string>
+				<string>org.bzip.bzip2-archive</string>
+				<string>org.7-zip.7-zip-archive</string>
+				<string>com.rarlab.rar-archive</string>
+				<string>public.archive</string>
 			</array>
 			<key>CFBundleTypeExtensions</key>
 			<array>
 				<string>zip</string>
+				<string>tar</string>
+				<string>tgz</string>
+				<string>gz</string>
+				<string>bz2</string>
+				<string>tbz2</string>
+				<string>xz</string>
+				<string>txz</string>
+				<string>zst</string>
+				<string>tzst</string>
+				<string>7z</string>
+				<string>rar</string>
+				<string>aar</string>
+				<string>aea</string>
+				<string>iso</string>
+				<string>cpio</string>
+				<string>xar</string>
 			</array>
 		</dict>
 	</array>
@@ -96,10 +120,10 @@ cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.maczip.app.url</string>
+			<string>com.macarchiver.app.url</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>maczip</string>
+				<string>macarchiver</string>
 			</array>
 		</dict>
 	</array>
@@ -109,12 +133,12 @@ cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
 			<key>NSMenuItem</key>
 			<dict>
 				<key>default</key>
-				<string>Compress with Mac Zip</string>
+				<string>Compress with MacArchiver</string>
 			</dict>
 			<key>NSMessage</key>
 			<string>compressFiles</string>
 			<key>NSPortName</key>
-			<string>Mac Zip</string>
+			<string>MacArchiver</string>
 			<key>NSSendFileTypes</key>
 			<array>
 				<string>public.item</string>
@@ -124,12 +148,12 @@ cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
 			<key>NSMenuItem</key>
 			<dict>
 				<key>default</key>
-				<string>Compress &amp; Encrypt with Mac Zip</string>
+				<string>Compress &amp; Encrypt with MacArchiver</string>
 			</dict>
 			<key>NSMessage</key>
 			<string>compressAndEncryptFiles</string>
 			<key>NSPortName</key>
-			<string>Mac Zip</string>
+			<string>MacArchiver</string>
 			<key>NSSendFileTypes</key>
 			<array>
 				<string>public.item</string>
@@ -139,14 +163,15 @@ cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
 			<key>NSMenuItem</key>
 			<dict>
 				<key>default</key>
-				<string>Extract with Mac Zip</string>
+				<string>Extract with MacArchiver</string>
 			</dict>
 			<key>NSMessage</key>
 			<string>extractArchive</string>
 			<key>NSPortName</key>
-			<string>Mac Zip</string>
+			<string>MacArchiver</string>
 			<key>NSSendFileTypes</key>
 			<array>
+				<string>public.archive</string>
 				<string>public.zip-archive</string>
 			</array>
 		</dict>
@@ -154,14 +179,15 @@ cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
 			<key>NSMenuItem</key>
 			<dict>
 				<key>default</key>
-				<string>Extract Here with Mac Zip</string>
+				<string>Extract Here with MacArchiver</string>
 			</dict>
 			<key>NSMessage</key>
 			<string>extractHere</string>
 			<key>NSPortName</key>
-			<string>Mac Zip</string>
+			<string>MacArchiver</string>
 			<key>NSSendFileTypes</key>
 			<array>
+				<string>public.archive</string>
 				<string>public.zip-archive</string>
 			</array>
 		</dict>
