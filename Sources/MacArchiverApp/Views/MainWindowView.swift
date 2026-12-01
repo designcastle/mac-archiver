@@ -56,16 +56,11 @@ struct MainWindowView: View {
                 )
             }
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(state.appearanceMode.preferredColorScheme)
         .sheet(isPresented: $state.showPasswordSheet) {
             PasswordSheetView()
                 .environment(appState)
-                .preferredColorScheme(.dark)
-        }
-        .sheet(isPresented: $state.showSettingsSheet) {
-            SettingsAndToolsView()
-                .environment(appState)
-                .preferredColorScheme(.dark)
+                .preferredColorScheme(state.appearanceMode.preferredColorScheme)
         }
     }
 }

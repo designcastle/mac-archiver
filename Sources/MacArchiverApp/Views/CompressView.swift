@@ -41,7 +41,7 @@ struct CompressView: View {
                 .overlay(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .strokeBorder(
-                            isDropTargeted ? MacArchiverTheme.icyBlue : Color.white.opacity(0.14),
+                            isDropTargeted ? MacArchiverTheme.icyBlue : MacArchiverTheme.dashedStroke,
                             style: StrokeStyle(lineWidth: isDropTargeted ? 2.2 : 1.4, dash: [8, 6])
                         )
                 )
@@ -196,7 +196,7 @@ struct CompressView: View {
                         .background(MacArchiverTheme.cardFill, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                         .overlay(
                             RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                .strokeBorder(Color.white.opacity(0.07), lineWidth: 1)
+                                .strokeBorder(MacArchiverTheme.borderSubtle, lineWidth: 1)
                         )
                     }
                 }
@@ -269,7 +269,7 @@ struct CompressView: View {
                         .background(MacArchiverTheme.recessedFill, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                         .overlay(
                             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .strokeBorder(Color.white.opacity(0.09), lineWidth: 1)
+                                .strokeBorder(MacArchiverTheme.borderSubtle, lineWidth: 1)
                         )
                     }
 
@@ -348,7 +348,7 @@ struct CompressView: View {
                                         )
                                         .overlay(
                                             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                                .strokeBorder(bindableState.keyfileURL != nil ? MacArchiverTheme.icyBlue.opacity(0.55) : Color.white.opacity(0.10), lineWidth: 1)
+                                                .strokeBorder(bindableState.keyfileURL != nil ? MacArchiverTheme.icyBlue.opacity(0.55) : MacArchiverTheme.borderSubtle, lineWidth: 1)
                                         )
                                     }
                                     .buttonStyle(.plain)
@@ -381,7 +381,7 @@ struct CompressView: View {
                                         .background(MacArchiverTheme.recessedFill, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                                         .overlay(
                                             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                                .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
+                                                .strokeBorder(MacArchiverTheme.borderSubtle, lineWidth: 1)
                                         )
                                     }
                                     .menuStyle(.borderlessButton)
@@ -394,7 +394,7 @@ struct CompressView: View {
                                         .background(MacArchiverTheme.recessedFill, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                                         .overlay(
                                             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                                .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
+                                                .strokeBorder(MacArchiverTheme.borderSubtle, lineWidth: 1)
                                         )
                                 }
                             }
@@ -613,7 +613,7 @@ private struct SplitPresetPill: View {
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .strokeBorder(isSelected ? MacArchiverTheme.icyBlue.opacity(0.6) : Color.white.opacity(0.08), lineWidth: 1)
+                        .strokeBorder(isSelected ? MacArchiverTheme.icyBlue.opacity(0.6) : MacArchiverTheme.borderSubtle, lineWidth: 1)
                 )
         }
         .buttonStyle(.plain)

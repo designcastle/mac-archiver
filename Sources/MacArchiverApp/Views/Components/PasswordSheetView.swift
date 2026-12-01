@@ -101,7 +101,7 @@ struct PasswordSheetView: View {
                         .background(MacArchiverTheme.recessedFill, in: RoundedRectangle(cornerRadius: 6))
                         .overlay(
                             RoundedRectangle(cornerRadius: 6)
-                                .strokeBorder(state.promptKeyfileURL != nil ? MacArchiverTheme.icyBlue.opacity(0.55) : Color.white.opacity(0.10), lineWidth: 1)
+                                .strokeBorder(state.promptKeyfileURL != nil ? MacArchiverTheme.icyBlue.opacity(0.55) : MacArchiverTheme.borderSubtle, lineWidth: 1)
                         )
                     }
                     .buttonStyle(.plain)

@@ -15,6 +15,8 @@ struct WindowDragArea: NSViewRepresentable {
 
 struct TopChromeBar: View {
     @Environment(AppState.self) private var appState
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         @Bindable var state = appState
@@ -23,7 +25,7 @@ struct TopChromeBar: View {
             MacArchiverTheme.chromeGradient
             WindowDragArea()
 
-            HStack(spacing: 12) {
+            HStack(spacing: 10) {
                 Spacer().frame(width: 72)
 
                 HStack(spacing: 4) {
@@ -53,7 +55,7 @@ struct TopChromeBar: View {
                 Text("MacArchiver")
                     .font(.system(size: 13.5, weight: .semibold))
                     .foregroundStyle(MacArchiverTheme.textPrimary)
-                    .shadow(color: .black.opacity(0.6), radius: 1, y: 1)
+                    .shadow(color: MacArchiverTheme.titleShadow, radius: 1, y: 1)
                     .allowsHitTesting(false)
 
                 Spacer()
@@ -65,14 +67,53 @@ struct TopChromeBar: View {
                 )
 
                 Button {
+                    state.toggleLightDark(currentlyDark: colorScheme == .dark)
+                } label: {
+                    ZStack(alignment: .topTrailing) {
+                        Image(systemName: colorScheme == .dark ? "moon.fill" : "sun.max.fill")
+                            .font(.system(size: 12, weight: .medium))
+                            .frame(width: 28, height: 26)
+                            .foregroundStyle(colorScheme == .dark ? MacArchiverTheme.icyBlueBright : MacArchiverTheme.icyBlue)
+
+                        if state.appearanceMode == .system {
+                            Circle()
+                                .fill(MacArchiverTheme.icyBlue)
+                                .frame(width: 5, height: 5)
+                                .padding(4)
+                        }
+                    }
+                    .background(MacArchiverTheme.recessedFill.opacity(0.9), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .strokeBorder(MacArchiverTheme.borderSubtle, lineWidth: 1)
+                    )
+                }
+                .buttonStyle(.plain)
+                .help("Appearance: \(state.appearanceMode.title) — Click to toggle Light/Dark, right-click for System")
+                .contextMenu {
+                    ForEach(AppearanceMode.allCases) { mode in
+                        Button {
+                            state.appearanceMode = mode
+                        } label: {
+                            if state.appearanceMode == mode {
+                                Label(mode.title, systemImage: "checkmark")
+                            } else {
+                                Text(mode.title)
+                            }
+                        }
+                    }
+                }
+
+                Button {
                     state.refreshTools()
                     state.refreshFinderStatuses()
-                    state.showSettingsSheet = true
+                    NSApp.activate(ignoringOtherApps: true)
+                    openSettings()
                 } label: {
                     HStack(spacing: 5) {
-                        Image(systemName: "wrench.and.screwdriver")
+                        Image(systemName: "gearshape.fill")
                             .font(.system(size: 11, weight: .semibold))
-                        Text("Tools & Finder")
+                        Text("Settings")
                             .font(.system(size: 11.5, weight: .medium))
                         Circle()
                             .fill(state.finderManager.areAllQuickActionsInstalled ? Color.green : Color.orange)
@@ -85,11 +126,11 @@ struct TopChromeBar: View {
                     .background(MacArchiverTheme.recessedFill.opacity(0.9), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: 7, style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.11), lineWidth: 1)
+                            .strokeBorder(MacArchiverTheme.borderSubtle, lineWidth: 1)
                     )
                 }
                 .buttonStyle(.plain)
-                .help("Configure formats, external tools (7zz, unar, rar), and Finder Quick Actions (⌘,)")
+                .help("Open Settings — General, Formats & Tools, and Finder Integration (⌘,)")
 
                 Button {
                     withAnimation(.easeInOut(duration: 0.2)) {
@@ -106,7 +147,7 @@ struct TopChromeBar: View {
                         )
                         .overlay(
                             RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                .strokeBorder(state.showConsole ? MacArchiverTheme.icyBlue.opacity(0.5) : Color.white.opacity(0.11), lineWidth: 1)
+                                .strokeBorder(state.showConsole ? MacArchiverTheme.icyBlue.opacity(0.5) : MacArchiverTheme.borderSubtle, lineWidth: 1)
                         )
                 }
                 .buttonStyle(.plain)
@@ -146,19 +187,19 @@ private struct ChromeModeTab: View {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(
                             LinearGradient(
-                                colors: [Color.white.opacity(0.11), Color.white.opacity(0.04)],
+                                colors: [MacArchiverTheme.activeTabTop, MacArchiverTheme.activeTabBottom],
                                 startPoint: .top,
                                 endPoint: .bottom
                             )
                         )
                         .overlay(
                             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .strokeBorder(Color.white.opacity(0.16), lineWidth: 1)
+                                .strokeBorder(MacArchiverTheme.borderStrong, lineWidth: 1)
                         )
-                        .shadow(color: .black.opacity(0.35), radius: 3, y: 1)
+                        .shadow(color: MacArchiverTheme.dividerDark.opacity(0.75), radius: 3, y: 1)
                 } else if isHovered {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(Color.white.opacity(0.04))
+                        .fill(MacArchiverTheme.hoverFill)
                 }
             }
         }
@@ -176,7 +217,7 @@ private struct ArchiveStatusWidget: View {
         HStack(spacing: 9) {
             ZStack {
                 Circle()
-                    .stroke(Color.white.opacity(0.11), lineWidth: 3)
+                    .stroke(MacArchiverTheme.borderStrong, lineWidth: 3)
                 Circle()
                     .trim(from: 0, to: max(0.04, min(1.0, progress)))
                     .stroke(
@@ -198,7 +239,7 @@ private struct ArchiveStatusWidget: View {
 
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(Color.black.opacity(0.45))
+                        Capsule().fill(MacArchiverTheme.recessedFill)
                         Capsule()
                             .fill(
                                 LinearGradient(
@@ -220,10 +261,10 @@ private struct ArchiveStatusWidget: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .background(MacArchiverTheme.recessedFill.opacity(0.55), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .background(MacArchiverTheme.recessedFill.opacity(0.65), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.08), lineWidth: 1)
+                .strokeBorder(MacArchiverTheme.borderSubtle, lineWidth: 1)
         )
     }
 }
@@ -240,10 +281,11 @@ struct BrushedMetalButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         let top = variant == .bright ? MacArchiverTheme.steelTop : MacArchiverTheme.slateButtonTop
         let bottom = variant == .bright ? MacArchiverTheme.steelBottom : MacArchiverTheme.slateButtonBottom
+        let fg = variant == .bright ? MacArchiverTheme.steelForeground : MacArchiverTheme.textPrimary
 
         configuration.label
             .font(.system(size: compact ? 11.5 : 12.5, weight: .semibold))
-            .foregroundStyle(MacArchiverTheme.textPrimary)
+            .foregroundStyle(fg)
             .padding(.horizontal, compact ? 10 : 16)
             .padding(.vertical, compact ? 5 : 8)
             .background(
@@ -254,14 +296,14 @@ struct BrushedMetalButtonStyle: ButtonStyle {
                 RoundedRectangle(cornerRadius: compact ? 6 : 8, style: .continuous)
                     .strokeBorder(
                         LinearGradient(
-                            colors: [Color.white.opacity(0.36), Color.black.opacity(0.35)],
+                            colors: [MacArchiverTheme.borderStrong, MacArchiverTheme.dividerDark],
                             startPoint: .top,
                             endPoint: .bottom
                         ),
                         lineWidth: 1
                     )
             )
-            .shadow(color: .black.opacity(0.35), radius: configuration.isPressed ? 1 : 4, y: configuration.isPressed ? 0 : 2)
+            .shadow(color: Color.black.opacity(0.18), radius: configuration.isPressed ? 1 : 3, y: configuration.isPressed ? 0 : 1.5)
             .scaleEffect(configuration.isPressed ? 0.985 : 1.0)
             .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
     }
@@ -280,18 +322,18 @@ struct PrimaryArchiveCTAButton: View {
             HStack(spacing: 9) {
                 Image(systemName: systemImage)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(isEnabled ? MacArchiverTheme.icyBlueBright : MacArchiverTheme.textTertiary)
+                    .foregroundStyle(isEnabled ? MacArchiverTheme.ctaIconEnabled : MacArchiverTheme.textTertiary)
                 Text(title)
                     .font(.system(size: 13.5, weight: .semibold))
-                    .foregroundStyle(isEnabled ? MacArchiverTheme.textPrimary : MacArchiverTheme.textTertiary)
+                    .foregroundStyle(isEnabled ? MacArchiverTheme.ctaForegroundEnabled : MacArchiverTheme.textTertiary)
             }
             .frame(maxWidth: .infinity)
             .frame(height: 44)
             .background(
                 LinearGradient(
                     colors: isEnabled
-                        ? [Color(red: 0.45, green: 0.49, blue: 0.55), Color(red: 0.30, green: 0.34, blue: 0.39)]
-                        : [Color(red: 0.22, green: 0.24, blue: 0.28), Color(red: 0.18, green: 0.20, blue: 0.24)],
+                        ? [MacArchiverTheme.ctaTop, MacArchiverTheme.ctaBottom]
+                        : [MacArchiverTheme.ctaDisabledTop, MacArchiverTheme.ctaDisabledBottom],
                     startPoint: .top,
                     endPoint: .bottom
                 ),
@@ -302,7 +344,7 @@ struct PrimaryArchiveCTAButton: View {
                     .strokeBorder(
                         isEnabled
                             ? (isHovered ? MacArchiverTheme.icyBlueBright.opacity(0.85) : MacArchiverTheme.icyBlue.opacity(0.50))
-                            : Color.white.opacity(0.08),
+                            : MacArchiverTheme.borderSubtle,
                         lineWidth: 1.2
                     )
             )
@@ -355,13 +397,13 @@ struct MachinedCompressionSlider: View {
                     Capsule()
                         .fill(MacArchiverTheme.recessedFill)
                         .frame(height: 6)
-                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.08), lineWidth: 0.8))
+                        .overlay(Capsule().strokeBorder(MacArchiverTheme.borderSubtle, lineWidth: 0.8))
 
                     if isEnabled {
                         Capsule()
                             .fill(
                                 LinearGradient(
-                                    colors: [MacArchiverTheme.icyBlue.opacity(0.75), Color(red: 0.82, green: 0.88, blue: 0.94)],
+                                    colors: [MacArchiverTheme.sliderFillStart, MacArchiverTheme.sliderFillEnd],
                                     startPoint: .leading,
                                     endPoint: .trailing
                                 )
@@ -373,7 +415,7 @@ struct MachinedCompressionSlider: View {
                     HStack {
                         ForEach(0..<levels.count, id: \.self) { idx in
                             Circle()
-                                .fill(isEnabled && idx <= effectiveIdx ? Color.white.opacity(0.55) : Color.white.opacity(0.16))
+                                .fill(isEnabled && idx <= effectiveIdx ? MacArchiverTheme.icyBlueBright : MacArchiverTheme.borderStrong)
                                 .frame(width: 4, height: 4)
                             if idx < levels.count - 1 { Spacer() }
                         }
@@ -441,7 +483,7 @@ struct MachinedCompressionSlider: View {
                     .foregroundStyle(isEnabled ? MacArchiverTheme.icyBlueBright : MacArchiverTheme.textTertiary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2)
-                    .background((isEnabled ? MacArchiverTheme.icyBlue : Color.white).opacity(0.12), in: Capsule())
+                    .background((isEnabled ? MacArchiverTheme.icyBlue : MacArchiverTheme.textTertiary).opacity(0.14), in: Capsule())
                 Spacer()
                 Text("Maximum")
                     .font(.system(size: 11, weight: .medium))
@@ -466,12 +508,12 @@ struct TactilePillToggle: View {
                     .fill(
                         isOn
                             ? LinearGradient(
-                                colors: [Color(red: 0.36, green: 0.56, blue: 0.72), Color(red: 0.26, green: 0.42, blue: 0.56)],
+                                colors: [MacArchiverTheme.toggleOnTop, MacArchiverTheme.toggleOnBottom],
                                 startPoint: .top,
                                 endPoint: .bottom
                             )
                             : LinearGradient(
-                                colors: [MacArchiverTheme.recessedFill, Color(red: 0.14, green: 0.16, blue: 0.20)],
+                                colors: [MacArchiverTheme.toggleOffTop, MacArchiverTheme.toggleOffBottom],
                                 startPoint: .top,
                                 endPoint: .bottom
                             )
@@ -479,7 +521,7 @@ struct TactilePillToggle: View {
                     .frame(width: 44, height: 23)
                     .overlay(
                         Capsule()
-                            .strokeBorder(isOn ? MacArchiverTheme.icyBlue.opacity(0.55) : Color.white.opacity(0.14), lineWidth: 1)
+                            .strokeBorder(isOn ? MacArchiverTheme.icyBlue.opacity(0.55) : MacArchiverTheme.borderStrong, lineWidth: 1)
                     )
 
                 ZStack {
@@ -525,7 +567,7 @@ struct GlowingFieldContainer<Content: View>: View {
             .overlay(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .strokeBorder(
-                        isFocused ? MacArchiverTheme.icyBlue : Color.white.opacity(0.12),
+                        isFocused ? MacArchiverTheme.icyBlue : MacArchiverTheme.borderSubtle,
                         lineWidth: isFocused ? 1.4 : 1
                     )
             )

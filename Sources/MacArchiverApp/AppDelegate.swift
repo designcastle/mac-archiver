@@ -9,6 +9,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
+        AppState.shared.applyAppearance()
         NSApp.servicesProvider = FinderServicesProvider.shared
         NSUpdateDynamicServices()
 

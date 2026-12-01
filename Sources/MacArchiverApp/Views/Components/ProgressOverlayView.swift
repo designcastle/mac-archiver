@@ -8,7 +8,7 @@ struct ProgressOverlayView: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.45)
+            Color.black.opacity(0.35)
                 .ignoresSafeArea()
 
             VStack(spacing: 14) {

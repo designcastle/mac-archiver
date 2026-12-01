@@ -13,17 +13,48 @@ enum ScreenshotRenderer {
         app.setActivationPolicy(.prohibited)
 
         let state = AppState.shared
+        let previousMode = state.appearanceMode
+        defer {
+            state.appearanceMode = previousMode
+            state.applyAppearance()
+        }
 
+        state.appearanceMode = .dark
         configureCompressState(state)
         try renderWindow(
             state: state,
+            appearance: .darkAqua,
             outputURL: outputDir.appendingPathComponent("compress.png")
         )
 
         configureExtractState(state)
         try renderWindow(
             state: state,
+            appearance: .darkAqua,
             outputURL: outputDir.appendingPathComponent("extract.png")
+        )
+
+        state.appearanceMode = .light
+        configureCompressState(state)
+        try renderWindow(
+            state: state,
+            appearance: .aqua,
+            outputURL: outputDir.appendingPathComponent("compress_light.png")
+        )
+
+        configureExtractState(state)
+        try renderWindow(
+            state: state,
+            appearance: .aqua,
+            outputURL: outputDir.appendingPathComponent("extract_light.png")
+        )
+
+        state.appearanceMode = .system
+        state.settingsTab = .general
+        try renderSettingsWindow(
+            state: state,
+            appearance: .aqua,
+            outputURL: outputDir.appendingPathComponent("settings.png")
         )
     }
 
@@ -78,15 +109,50 @@ enum ScreenshotRenderer {
         state.banner = nil
     }
 
-    private static func renderWindow(state: AppState, outputURL: URL) throws {
-        let winWidth: CGFloat = 1040
-        let winHeight: CGFloat = 685
-        let pad: CGFloat = 24
-        let canvasWidth = winWidth + pad * 2
-        let canvasHeight = winHeight + pad * 2
+    private static func renderWindow(
+        state: AppState,
+        appearance: NSAppearance.Name,
+        outputURL: URL
+    ) throws {
+        try captureView(
+            ScreenshotWindowFrame(width: 1040, height: 685)
+                .environment(state),
+            canvasWidth: 1040 + 48,
+            canvasHeight: 685 + 48,
+            appearance: appearance,
+            outputURL: outputURL
+        )
+    }
 
-        let framedView = ScreenshotWindowFrame(width: winWidth, height: winHeight)
-            .environment(state)
+    private static func renderSettingsWindow(
+        state: AppState,
+        appearance: NSAppearance.Name,
+        outputURL: URL
+    ) throws {
+        let colorScheme: ColorScheme = appearance == .darkAqua ? .dark : .light
+        try captureView(
+            SettingsScreenshotFrame(width: 620, height: 635)
+                .environment(state)
+                .preferredColorScheme(colorScheme),
+            canvasWidth: 620 + 48,
+            canvasHeight: 635 + 48,
+            appearance: appearance,
+            outputURL: outputURL
+        )
+    }
+
+    private static func captureView<Content: View>(
+        _ content: Content,
+        canvasWidth: CGFloat,
+        canvasHeight: CGFloat,
+        appearance: NSAppearance.Name,
+        outputURL: URL
+    ) throws {
+        let pad: CGFloat = 24
+        let nsAppearance = NSAppearance(named: appearance)
+        NSApplication.shared.appearance = nsAppearance
+
+        let framedView = content
             .padding(pad)
             .frame(width: canvasWidth, height: canvasHeight)
             .background(Color.clear)
@@ -94,6 +160,7 @@ enum ScreenshotRenderer {
         let hostingView = NSHostingView(rootView: framedView)
         hostingView.frame = NSRect(x: 0, y: 0, width: canvasWidth, height: canvasHeight)
         hostingView.wantsLayer = true
+        hostingView.appearance = nsAppearance
 
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: canvasWidth, height: canvasHeight),
@@ -101,7 +168,7 @@ enum ScreenshotRenderer {
             backing: .buffered,
             defer: false
         )
-        window.appearance = NSAppearance(named: .darkAqua)
+        window.appearance = nsAppearance
         window.isOpaque = false
         window.backgroundColor = .clear
         window.contentView = hostingView
@@ -147,7 +214,7 @@ private struct ScreenshotWindowFrame: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.16), lineWidth: 1)
+                        .strokeBorder(MacArchiverTheme.borderStrong, lineWidth: 1)
                 )
 
             HStack(spacing: 8) {
@@ -159,5 +226,43 @@ private struct ScreenshotWindowFrame: View {
             .padding(.top, 26)
         }
         .shadow(color: .black.opacity(0.55), radius: 18, y: 8)
+    }
+}
+
+private struct SettingsScreenshotFrame: View {
+    let width: CGFloat
+    let height: CGFloat
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ZStack {
+                MacArchiverTheme.chromeGradient
+
+                HStack(spacing: 8) {
+                    Circle().fill(Color(red: 1.0, green: 0.373, blue: 0.337)).frame(width: 12, height: 12)
+                    Circle().fill(Color(red: 1.0, green: 0.741, blue: 0.180)).frame(width: 12, height: 12)
+                    Circle().fill(Color(red: 0.153, green: 0.788, blue: 0.247)).frame(width: 12, height: 12)
+                    Spacer()
+                }
+                .padding(.leading, 16)
+
+                Text("MacArchiver Settings")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(MacArchiverTheme.textPrimary)
+            }
+            .frame(height: 38)
+
+            EtchedDivider(.horizontal)
+
+            SettingsAndToolsView()
+                .frame(width: width, height: height - 40)
+        }
+        .frame(width: width, height: height)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(MacArchiverTheme.borderStrong, lineWidth: 1)
+        )
+        .shadow(color: .black.opacity(0.35), radius: 16, y: 8)
     }
 }

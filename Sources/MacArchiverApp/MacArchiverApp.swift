@@ -45,6 +45,7 @@ struct MacArchiverApp: App {
         Window("MacArchiver", id: "main") {
             MainWindowView()
                 .environment(appState)
+                .preferredColorScheme(appState.appearanceMode.preferredColorScheme)
                 .frame(minWidth: 900, minHeight: 610)
                 .onOpenURL { url in
                     appState.handleOpenedURLs([url])
@@ -54,6 +55,12 @@ struct MacArchiverApp: App {
         .windowStyle(.hiddenTitleBar)
         .commands {
             MacArchiverCommands(appState: appState)
+        }
+
+        Settings {
+            SettingsAndToolsView()
+                .environment(appState)
+                .preferredColorScheme(appState.appearanceMode.preferredColorScheme)
         }
     }
 }
@@ -114,13 +121,6 @@ struct MacArchiverCommands: Commands {
                 }
             }
             .keyboardShortcut("l", modifiers: .command)
-
-            Button("Formats, Tools & Finder…") {
-                appState.refreshTools()
-                appState.refreshFinderStatuses()
-                appState.showSettingsSheet = true
-            }
-            .keyboardShortcut(",", modifiers: .command)
         }
     }
 }

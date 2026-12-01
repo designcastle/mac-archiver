@@ -3,6 +3,7 @@ import SwiftUI
 
 struct FormatBadgePicker: View {
     @Environment(AppState.self) private var appState
+    @Environment(\.openSettings) private var openSettings
     @State private var showPopover = false
     @State private var isHovered = false
 
@@ -35,7 +36,7 @@ struct FormatBadgePicker: View {
             }
             .padding(4)
             .background(
-                (isHovered || showPopover) ? Color.white.opacity(0.05) : Color.clear,
+                (isHovered || showPopover) ? MacArchiverTheme.hoverFill : Color.clear,
                 in: RoundedRectangle(cornerRadius: 8, style: .continuous)
             )
         }
@@ -49,9 +50,12 @@ struct FormatBadgePicker: View {
             } onOpenTools: {
                 showPopover = false
                 appState.settingsTab = .tools
-                appState.showSettingsSheet = true
+                appState.refreshTools()
+                appState.refreshFinderStatuses()
+                NSApp.activate(ignoringOtherApps: true)
+                openSettings()
             }
-            .preferredColorScheme(.dark)
+            .preferredColorScheme(appState.appearanceMode.preferredColorScheme)
         }
     }
 }
@@ -64,7 +68,7 @@ private struct DynamicMetallicBadge: View {
             RoundedRectangle(cornerRadius: 7, style: .continuous)
                 .fill(
                     LinearGradient(
-                        colors: [Color(white: 0.88), Color(white: 0.62)],
+                        colors: [MacArchiverTheme.badgeBgTop, MacArchiverTheme.badgeBgBottom],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     )
@@ -89,7 +93,7 @@ private struct DynamicMetallicBadge: View {
 
                 Text(badgeText)
                     .font(.system(size: badgeText.count > 3 ? 9.5 : 11.5, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Color(white: 0.16))
+                    .foregroundStyle(MacArchiverTheme.badgeText)
             }
         }
     }
@@ -254,7 +258,7 @@ private struct GuideChip: View {
         .padding(.horizontal, 7)
         .padding(.vertical, 3)
         .background(MacArchiverTheme.cardFill, in: RoundedRectangle(cornerRadius: 5))
-        .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Color.white.opacity(0.08), lineWidth: 0.8))
+        .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(MacArchiverTheme.borderSubtle, lineWidth: 0.8))
     }
 }
 
@@ -276,7 +280,7 @@ private struct FormatRowButton: View {
                     .background(MacArchiverTheme.recessedFill, in: RoundedRectangle(cornerRadius: 5))
                     .overlay(
                         RoundedRectangle(cornerRadius: 5)
-                            .strokeBorder((isSelected || isHighlighted) ? MacArchiverTheme.icyBlue.opacity(0.6) : Color.white.opacity(0.08), lineWidth: 1)
+                            .strokeBorder((isSelected || isHighlighted) ? MacArchiverTheme.icyBlue.opacity(0.6) : MacArchiverTheme.borderSubtle, lineWidth: 1)
                     )
 
                 VStack(alignment: .leading, spacing: 1) {
@@ -304,7 +308,7 @@ private struct FormatRowButton: View {
             .background(
                 isSelected
                     ? MacArchiverTheme.icyBlue.opacity(0.16)
-                    : (isHighlighted ? Color.white.opacity(0.06) : MacArchiverTheme.cardFill.opacity(0.55)),
+                    : (isHighlighted ? MacArchiverTheme.hoverFill : MacArchiverTheme.cardFill.opacity(0.55)),
                 in: RoundedRectangle(cornerRadius: 8, style: .continuous)
             )
             .overlay(
@@ -312,7 +316,7 @@ private struct FormatRowButton: View {
                     .strokeBorder(
                         isSelected
                             ? MacArchiverTheme.icyBlue.opacity(0.55)
-                            : (isHighlighted ? MacArchiverTheme.icyBlue.opacity(0.30) : Color.white.opacity(0.06)),
+                            : (isHighlighted ? MacArchiverTheme.icyBlue.opacity(0.30) : MacArchiverTheme.borderSubtle),
                         lineWidth: 1
                     )
             )

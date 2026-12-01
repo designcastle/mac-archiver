@@ -120,7 +120,7 @@ struct ExtractView: View {
                 .overlay(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .strokeBorder(
-                            isDropTargeted ? MacArchiverTheme.icyBlue : Color.white.opacity(0.14),
+                            isDropTargeted ? MacArchiverTheme.icyBlue : MacArchiverTheme.dashedStroke,
                             style: StrokeStyle(lineWidth: isDropTargeted ? 2.2 : 1.4, dash: [8, 6])
                         )
                 )
@@ -197,10 +197,10 @@ struct ExtractView: View {
             } else {
                 Text(summary.format.shortBadge)
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Color(white: 0.16))
+                    .foregroundStyle(MacArchiverTheme.badgeText)
                     .frame(width: 40, height: 44)
                     .background(
-                        LinearGradient(colors: [Color(white: 0.88), Color(white: 0.62)], startPoint: .top, endPoint: .bottom),
+                        LinearGradient(colors: [MacArchiverTheme.badgeBgTop, MacArchiverTheme.badgeBgBottom], startPoint: .top, endPoint: .bottom),
                         in: RoundedRectangle(cornerRadius: 7)
                     )
             }
@@ -404,7 +404,7 @@ struct ExtractView: View {
                     .padding(.horizontal, 9)
                     .padding(.vertical, 5)
                     .background(MacArchiverTheme.recessedFill, in: RoundedRectangle(cornerRadius: 7))
-                    .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(Color.white.opacity(0.09), lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(MacArchiverTheme.borderSubtle, lineWidth: 1))
 
                     Button("Choose...") {
                         bindableState.pickExtractDestination()

@@ -26,8 +26,9 @@ public enum AppMode: String, CaseIterable, Identifiable, Sendable {
 }
 
 public enum SettingsTab: String, CaseIterable, Identifiable, Sendable {
+    case general = "General"
     case tools = "Formats & Tools"
-    case finder = "Finder Integration"
+    case finder = "Finder"
 
     public var id: String { rawValue }
 }
@@ -105,11 +106,92 @@ public final class AppState {
     private let engine: ArchiveEngine
     public let finderManager = FinderIntegrationManager()
 
+    private enum DefaultsKey {
+        static let appearanceMode = "macarchiver.appearanceMode"
+        static let defaultFormat = "macarchiver.defaultFormat"
+        static let defaultCompressionLevel = "macarchiver.defaultCompressionLevel"
+        static let defaultExcludeMacMetadata = "macarchiver.defaultExcludeMacMetadata"
+        static let defaultPreserveSymlinks = "macarchiver.defaultPreserveSymlinks"
+        static let defaultSmartEnclosingFolder = "macarchiver.defaultSmartEnclosingFolder"
+        static let defaultOverwritePolicy = "macarchiver.defaultOverwritePolicy"
+        static let autoRevealAfterCompletion = "macarchiver.autoRevealAfterCompletion"
+    }
+
+    private var isHydratingDefaults = false
+
     // Navigation & Sheets
     public var mode: AppMode = .compress
     public var showConsole: Bool = false
-    public var showSettingsSheet: Bool = false
-    public var settingsTab: SettingsTab = .tools
+    public var settingsTab: SettingsTab = .general
+
+    // Persisted Preferences
+    public var appearanceMode: AppearanceMode = .system {
+        didSet {
+            guard !isHydratingDefaults else { return }
+            UserDefaults.standard.set(appearanceMode.rawValue, forKey: DefaultsKey.appearanceMode)
+            applyAppearance()
+        }
+    }
+    public var defaultFormat: ArchiveFormat = .zip {
+        didSet {
+            guard !isHydratingDefaults else { return }
+            UserDefaults.standard.set(defaultFormat.rawValue, forKey: DefaultsKey.defaultFormat)
+            if stagedItems.isEmpty && !hasCustomArchiveName {
+                selectFormat(defaultFormat)
+            }
+        }
+    }
+    public var defaultCompressionLevel: CompressionLevel = .balanced {
+        didSet {
+            guard !isHydratingDefaults else { return }
+            UserDefaults.standard.set(defaultCompressionLevel.rawValue, forKey: DefaultsKey.defaultCompressionLevel)
+            if stagedItems.isEmpty {
+                compressionLevel = defaultCompressionLevel
+            }
+        }
+    }
+    public var defaultExcludeMacMetadata: Bool = true {
+        didSet {
+            guard !isHydratingDefaults else { return }
+            UserDefaults.standard.set(defaultExcludeMacMetadata, forKey: DefaultsKey.defaultExcludeMacMetadata)
+            if stagedItems.isEmpty {
+                excludeMacMetadata = defaultExcludeMacMetadata
+            }
+        }
+    }
+    public var defaultPreserveSymlinks: Bool = true {
+        didSet {
+            guard !isHydratingDefaults else { return }
+            UserDefaults.standard.set(defaultPreserveSymlinks, forKey: DefaultsKey.defaultPreserveSymlinks)
+            if stagedItems.isEmpty {
+                preserveSymlinks = defaultPreserveSymlinks
+            }
+        }
+    }
+    public var defaultSmartEnclosingFolder: Bool = true {
+        didSet {
+            guard !isHydratingDefaults else { return }
+            UserDefaults.standard.set(defaultSmartEnclosingFolder, forKey: DefaultsKey.defaultSmartEnclosingFolder)
+            if archiveURL == nil {
+                smartEnclosingFolder = defaultSmartEnclosingFolder
+            }
+        }
+    }
+    public var defaultOverwritePolicy: OverwritePolicy = .skip {
+        didSet {
+            guard !isHydratingDefaults else { return }
+            UserDefaults.standard.set(defaultOverwritePolicy.rawValue, forKey: DefaultsKey.defaultOverwritePolicy)
+            if archiveURL == nil {
+                overwritePolicy = defaultOverwritePolicy
+            }
+        }
+    }
+    public var autoRevealAfterCompletion: Bool = false {
+        didSet {
+            guard !isHydratingDefaults else { return }
+            UserDefaults.standard.set(autoRevealAfterCompletion, forKey: DefaultsKey.autoRevealAfterCompletion)
+        }
+    }
 
     // Tool Registry State
     public var toolSnapshot: ToolRegistrySnapshot
@@ -190,6 +272,7 @@ public final class AppState {
         let registry = ToolRegistry()
         self.engine = ArchiveEngine(toolRegistry: registry)
         self.toolSnapshot = registry.snapshot()
+        loadSavedSettings()
         refreshFinderStatuses()
     }
 
@@ -625,6 +708,9 @@ public final class AppState {
                     detail: Self.fileSizeDescription(createdURL),
                     revealURL: createdURL
                 )
+                if self.autoRevealAfterCompletion {
+                    self.revealInFinder(createdURL)
+                }
             } catch is CancellationError {
                 self.isBusy = false
                 self.activeTask = nil
@@ -757,6 +843,9 @@ public final class AppState {
                     detail: resultURL.path,
                     revealURL: resultURL
                 )
+                if self.autoRevealAfterCompletion {
+                    self.revealInFinder(resultURL)
+                }
             } catch let error as ArchiveError where error == .incorrectPassword {
                 self.isBusy = false
                 self.activeTask = nil
@@ -1116,6 +1205,104 @@ public final class AppState {
 
     public func revealInFinder(_ url: URL) {
         NSWorkspace.shared.activateFileViewerSelecting([url])
+    }
+
+    // MARK: - Appearance & Settings Persistence
+
+    public func toggleLightDark(currentlyDark: Bool) {
+        appearanceMode = currentlyDark ? .light : .dark
+    }
+
+    public func applyAppearance() {
+        NSApp?.appearance = appearanceMode.nsAppearance
+    }
+
+    public func resetSettingsToDefaults() {
+        let defaults = UserDefaults.standard
+        defaults.removeObject(forKey: DefaultsKey.appearanceMode)
+        defaults.removeObject(forKey: DefaultsKey.defaultFormat)
+        defaults.removeObject(forKey: DefaultsKey.defaultCompressionLevel)
+        defaults.removeObject(forKey: DefaultsKey.defaultExcludeMacMetadata)
+        defaults.removeObject(forKey: DefaultsKey.defaultPreserveSymlinks)
+        defaults.removeObject(forKey: DefaultsKey.defaultSmartEnclosingFolder)
+        defaults.removeObject(forKey: DefaultsKey.defaultOverwritePolicy)
+        defaults.removeObject(forKey: DefaultsKey.autoRevealAfterCompletion)
+
+        loadSavedSettings()
+        if stagedItems.isEmpty && !hasCustomArchiveName {
+            selectFormat(defaultFormat)
+            compressionLevel = defaultCompressionLevel
+            excludeMacMetadata = defaultExcludeMacMetadata
+            preserveSymlinks = defaultPreserveSymlinks
+        }
+        if archiveURL == nil {
+            smartEnclosingFolder = defaultSmartEnclosingFolder
+            overwritePolicy = defaultOverwritePolicy
+        }
+        applyAppearance()
+    }
+
+    private func loadSavedSettings() {
+        let defaults = UserDefaults.standard
+        isHydratingDefaults = true
+        defer { isHydratingDefaults = false }
+
+        if let rawAppearance = defaults.string(forKey: DefaultsKey.appearanceMode),
+           let savedAppearance = AppearanceMode(rawValue: rawAppearance) {
+            appearanceMode = savedAppearance
+        } else {
+            appearanceMode = .system
+        }
+
+        if let rawFormat = defaults.string(forKey: DefaultsKey.defaultFormat),
+           let savedFormat = ArchiveFormat(rawValue: rawFormat),
+           savedFormat.canCreate {
+            defaultFormat = savedFormat
+        } else {
+            defaultFormat = .zip
+        }
+
+        if defaults.object(forKey: DefaultsKey.defaultCompressionLevel) != nil,
+           let savedLevel = CompressionLevel(rawValue: defaults.integer(forKey: DefaultsKey.defaultCompressionLevel)) {
+            defaultCompressionLevel = savedLevel
+        } else {
+            defaultCompressionLevel = .balanced
+        }
+
+        if defaults.object(forKey: DefaultsKey.defaultExcludeMacMetadata) != nil {
+            defaultExcludeMacMetadata = defaults.bool(forKey: DefaultsKey.defaultExcludeMacMetadata)
+        } else {
+            defaultExcludeMacMetadata = true
+        }
+
+        if defaults.object(forKey: DefaultsKey.defaultPreserveSymlinks) != nil {
+            defaultPreserveSymlinks = defaults.bool(forKey: DefaultsKey.defaultPreserveSymlinks)
+        } else {
+            defaultPreserveSymlinks = true
+        }
+
+        if defaults.object(forKey: DefaultsKey.defaultSmartEnclosingFolder) != nil {
+            defaultSmartEnclosingFolder = defaults.bool(forKey: DefaultsKey.defaultSmartEnclosingFolder)
+        } else {
+            defaultSmartEnclosingFolder = true
+        }
+
+        if let rawPolicy = defaults.string(forKey: DefaultsKey.defaultOverwritePolicy),
+           let savedPolicy = OverwritePolicy(rawValue: rawPolicy) {
+            defaultOverwritePolicy = savedPolicy
+        } else {
+            defaultOverwritePolicy = .skip
+        }
+
+        autoRevealAfterCompletion = defaults.bool(forKey: DefaultsKey.autoRevealAfterCompletion)
+
+        selectedFormat = defaultFormat
+        archiveName = "Archive.\(defaultFormat.primaryExtension)"
+        compressionLevel = defaultCompressionLevel
+        excludeMacMetadata = defaultExcludeMacMetadata
+        preserveSymlinks = defaultPreserveSymlinks
+        smartEnclosingFolder = defaultSmartEnclosingFolder
+        overwritePolicy = defaultOverwritePolicy
     }
 
     // MARK: - Helpers

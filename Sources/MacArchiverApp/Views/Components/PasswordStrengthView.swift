@@ -23,7 +23,7 @@ struct PasswordStrengthView: View {
             HStack(spacing: 4) {
                 ForEach(1...4, id: \.self) { step in
                     RoundedRectangle(cornerRadius: 2)
-                        .fill(step <= strength.level.rawValue ? activeColor : Color.white.opacity(0.10))
+                        .fill(step <= strength.level.rawValue ? activeColor : MacArchiverTheme.borderSubtle)
                         .frame(height: 4)
                 }
             }

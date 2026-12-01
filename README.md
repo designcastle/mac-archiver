@@ -2,22 +2,34 @@
 
 A fast, multi-format native macOS archiver built with **Swift 6**, **SwiftUI**, and **AppKit** *(evolved from Mac Zip v1.0)*. Built-in macOS tools (`/usr/bin/bsdtar`, `/usr/bin/zip`, `/usr/bin/unzip`, `/usr/bin/zipinfo`, `/usr/bin/gzip`, `/usr/bin/bzip2`, `/usr/bin/aa`, `/usr/bin/aea`) power the majority of formats natively with zero bundled third-party binaries, while optional CLI tools (`7zz`, `unar`, `rar`) integrate seamlessly with one-click Homebrew installation or manual binary import.
 
-![MacArchiver — Create New Archive](docs/screenshots/compress.png)
+| Dark Mode — Create New Archive | Light Mode — Create New Archive |
+| :---: | :---: |
+| ![MacArchiver — Create New Archive (Dark)](docs/screenshots/compress.png) | ![MacArchiver — Create New Archive (Light)](docs/screenshots/compress_light.png) |
 
-![MacArchiver — Inspect & Extract](docs/screenshots/extract.png)
+| Dark Mode — Inspect & Extract | Light Mode — Inspect & Extract |
+| :---: | :---: |
+| ![MacArchiver — Inspect & Extract (Dark)](docs/screenshots/extract.png) | ![MacArchiver — Inspect & Extract (Light)](docs/screenshots/extract_light.png) |
+
+![MacArchiver — Settings](docs/screenshots/settings.png)
 
 ## Download & Install
 
-Download the latest macOS installer (`MacArchiver-1.1-arm64.dmg`) from [**GitHub Releases**](https://github.com/designcastle/mac-archiver/releases/latest):
+Download the latest macOS installer (`MacArchiver-1.2-arm64.dmg`) from [**GitHub Releases**](https://github.com/designcastle/mac-archiver/releases/latest):
 
-1. Open `MacArchiver-1.1-arm64.dmg` and drag **MacArchiver** into your **Applications** folder.
+1. Open `MacArchiver-1.2-arm64.dmg` and drag **MacArchiver** into your **Applications** folder.
 2. Launch **MacArchiver** from Applications.
-3. *(Optional)* Click **Tools & Finder** in the top-right toolbar and choose **Install / Update Quick Actions** to enable Finder right-click actions (`Compress with MacArchiver`, `Compress & Encrypt with MacArchiver`, `Extract Here with MacArchiver`).
+3. *(Optional)* Click **Settings** (`⌘,`) in the top-right toolbar, open the **Finder** tab, and choose **Install / Update Quick Actions** to enable Finder right-click actions (`Compress with MacArchiver`, `Compress & Encrypt with MacArchiver`, `Extract Here with MacArchiver`).
 
 > [!NOTE]
 > **macOS Gatekeeper Notice:** This build is ad-hoc signed and is not notarized with an Apple Developer ID certificate. If macOS says *"MacArchiver cannot be opened because Apple cannot check it for malicious software"* (or *"is damaged"* due to the browser quarantine flag):
 > - **Option 1 (Terminal):** Run `xattr -cr "/Applications/MacArchiver.app"` once, then open **MacArchiver** normally.
 > - **Option 2 (System Settings):** Open **System Settings → Privacy & Security**, scroll to the Security section, and click **Open Anyway**.
+
+## What's New in v1.2
+
+- **Adaptive Light & Dark Modes:** Full **Frosted Silver & Brushed Aluminum** Light Mode alongside **Obsidian Glass & Brushed Aluminum** Dark Mode, with automatic macOS System appearance tracking (`Follow System`).
+- **Instant Top-Bar Theme Toggle:** Single-click the Sun/Moon toolbar button to flip Light ↔ Dark immediately, or right-click to pick **Follow System**, **Light Mode**, or **Dark Mode**.
+- **Native 3-Tab Settings Window (`⌘,`):** Unified native macOS Settings window with **General** (Appearance, Default Format & Compression Level, Metadata/Symlink & Extraction defaults, auto-reveal in Finder, Reset Defaults), **Formats & Tools**, and **Finder** tabs, persisted across launches.
 
 ## What's New in v1.1
 
@@ -66,6 +78,6 @@ swift test
 
 - `Sources/CPTYSpawn/` — Minimal async-signal-safe C helper for PTY spawning and process-group control.
 - `Sources/MacArchiverCore/` — Format detection, `ToolRegistry`, modular backends (`ZipBackend`, `BsdtarBackend`, `AppleArchiveBackend`, `SevenZipBackend`, `RarBackend`), PTY runner, and Finder Quick Action manager.
-- `Sources/MacArchiverApp/` — Native SwiftUI + AppKit interface, Obsidian Glass & Brushed Aluminum theme, hover Format Guide, tool installer UI, and 3D assets.
+- `Sources/MacArchiverApp/` — Native SwiftUI + AppKit interface, adaptive Light & Dark themes, native 3-tab Settings window, hover Format Guide, tool installer UI, and 3D assets.
 - `Tests/MacArchiverCoreTests/` — Multi-format real-CLI integration tests, tool registry tests, and Finder workflow tests.
 - `scripts/` — Icon generator, `.app` bundle builder, `.dmg` packager, and Finder integration installer.
